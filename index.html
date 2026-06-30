@@ -1,0 +1,2063 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EthixTrack – UI/UX Design Document</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ===================== TOKENS ===================== */
+  :root {
+    --navy:   #1C3A6E;
+    --navy-2: #243F78;
+    --navy-dk:#0F2247;
+    --gold:   #C9962C;
+    --gold-lt:#F5C84A;
+    --green:  #2A7A5A;
+    --green-lt:#3DAE7E;
+    --slate:  #F5F7FA;
+    --white:  #FFFFFF;
+    --ink:    #1A1F2E;
+    --ink-2:  #374151;
+    --muted:  #6B7280;
+    --border: #DDE2EF;
+    --risk-none:    #6B7280;
+    --risk-min:     #3DAE7E;
+    --risk-low:     #2196F3;
+    --risk-mod:     #FF9800;
+    --risk-high:    #E53935;
+    --radius: 8px;
+    --shadow: 0 2px 12px rgba(28,58,110,0.10);
+    --shadow-lg: 0 8px 32px rgba(28,58,110,0.16);
+  }
+
+  /* ===================== RESET / BASE ===================== */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--slate);
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  h1,h2,h3,h4 { font-family: 'Playfair Display', serif; font-weight: 700; line-height: 1.25; }
+  h1 { font-size: 2.4rem; }
+  h2 { font-size: 1.7rem; }
+  h3 { font-size: 1.2rem; }
+  h4 { font-size: 0.95rem; font-weight: 600; }
+  p  { color: var(--ink-2); }
+  a  { color: var(--navy); }
+
+  /* ===================== COVER PAGE ===================== */
+  .cover {
+    background: linear-gradient(135deg, var(--navy-dk) 0%, var(--navy) 60%, var(--navy-2) 100%);
+    color: #fff;
+    padding: 72px 56px 56px;
+    position: relative;
+    overflow: hidden;
+  }
+  .cover::before {
+    content: '';
+    position: absolute; top: -80px; right: -80px;
+    width: 420px; height: 420px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,150,44,0.18) 0%, transparent 70%);
+  }
+  .cover-badge {
+    display: inline-block;
+    background: var(--gold);
+    color: var(--navy-dk);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 100px;
+    margin-bottom: 24px;
+  }
+  .cover h1 { font-size: 3.2rem; letter-spacing: -0.02em; margin-bottom: 8px; }
+  .cover h1 span { color: var(--gold); }
+  .cover-sub { font-size: 1.15rem; opacity: 0.75; margin-bottom: 36px; font-weight: 300; }
+  .cover-meta { display: flex; gap: 40px; flex-wrap: wrap; margin-top: 48px; }
+  .cover-meta-item label { font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.55; display: block; margin-bottom: 3px; }
+  .cover-meta-item span { font-size: 0.92rem; font-weight: 500; }
+  .cover-divider { width: 48px; height: 3px; background: var(--gold); border-radius: 2px; margin: 20px 0; }
+  .cover-desc { max-width: 640px; opacity: 0.8; font-size: 0.95rem; line-height: 1.7; }
+
+  /* ===================== NAV ===================== */
+  .nav {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center;
+    padding: 0 32px;
+    box-shadow: var(--shadow);
+    overflow-x: auto;
+    gap: 4px;
+  }
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--navy);
+    white-space: nowrap;
+    margin-right: 20px;
+    padding: 14px 0;
+    flex-shrink: 0;
+  }
+  .nav-logo span { color: var(--gold); }
+  .nav-btn {
+    display: flex; align-items: center; gap: 6px;
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    background: none;
+    color: var(--muted);
+    white-space: nowrap;
+    transition: all 0.18s;
+    flex-shrink: 0;
+  }
+  .nav-btn:hover { color: var(--navy); background: var(--slate); }
+  .nav-btn.active { color: var(--navy); background: #E8EDFA; font-weight: 600; }
+  .nav-btn .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+
+  /* ===================== LAYOUT ===================== */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 40px 32px; }
+  .section-header { margin-bottom: 32px; }
+  .section-badge {
+    display: inline-block;
+    font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--gold);
+    border-left: 3px solid var(--gold);
+    padding-left: 10px;
+    margin-bottom: 10px;
+  }
+  .section-title { margin-bottom: 8px; }
+  .section-desc { color: var(--muted); max-width: 640px; }
+
+  /* ===================== CARDS ===================== */
+  .card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow);
+  }
+  .card-title { font-size: 0.88rem; font-weight: 600; margin-bottom: 4px; color: var(--navy); }
+  .card-meta  { font-size: 0.75rem; color: var(--muted); margin-bottom: 16px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+  /* ===================== ROLE CHIPS ===================== */
+  .role-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 12px; border-radius: 100px;
+    font-size: 0.72rem; font-weight: 600;
+  }
+  .role-researcher { background: #E8F4FD; color: #1565C0; }
+  .role-officer    { background: #FFF3E0; color: #BF360C; }
+  .role-reviewer   { background: #E8F5E9; color: #1B5E20; }
+  .role-chair      { background: #F3E5F5; color: #6A1B9A; }
+  .role-admin      { background: #FCE4EC; color: #880E4F; }
+
+  /* ===================== RISK PILLS ===================== */
+  .risk { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 100px; font-size: 0.72rem; font-weight: 600; }
+  .risk-none { background: #F3F4F6; color: var(--risk-none); }
+  .risk-min  { background: #E6F7F1; color: var(--risk-min); }
+  .risk-low  { background: #E3F2FD; color: var(--risk-low); }
+  .risk-mod  { background: #FFF3E0; color: var(--risk-mod); }
+  .risk-high { background: #FFEBEE; color: var(--risk-high); }
+  .risk .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .risk-none .dot { background: var(--risk-none); }
+  .risk-min  .dot { background: var(--risk-min); }
+  .risk-low  .dot { background: var(--risk-low); }
+  .risk-mod  .dot { background: var(--risk-mod); }
+  .risk-high .dot { background: var(--risk-high); }
+
+  /* ===================== STATUS BADGES ===================== */
+  .status { display: inline-block; padding: 3px 10px; border-radius: 100px; font-size: 0.72rem; font-weight: 600; }
+  .status-draft      { background: #F3F4F6; color: #374151; }
+  .status-submitted  { background: #EDE9FE; color: #5B21B6; }
+  .status-assigned   { background: #FEF3C7; color: #92400E; }
+  .status-review     { background: #E0F2FE; color: #0369A1; }
+  .status-approved   { background: #DCFCE7; color: #166534; }
+  .status-revision   { background: #FEF9C3; color: #713F12; }
+  .status-rejected   { background: #FEE2E2; color: #991B1B; }
+
+  /* ===================== WORKFLOW FLOW ===================== */
+  .flow-row { display: flex; align-items: flex-start; gap: 0; margin: 32px 0; }
+  .flow-step {
+    flex: 1; text-align: center;
+    position: relative;
+    padding: 0 8px;
+  }
+  .flow-step::after {
+    content: '→';
+    position: absolute; top: 22px; right: -10px;
+    font-size: 1.1rem;
+    color: var(--border);
+    font-weight: 300;
+  }
+  .flow-step:last-child::after { display: none; }
+  .flow-icon {
+    width: 48px; height: 48px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem; margin: 0 auto 10px;
+    border: 2px solid;
+  }
+  .flow-label { font-size: 0.72rem; font-weight: 600; color: var(--ink-2); }
+  .flow-sub   { font-size: 0.65rem; color: var(--muted); margin-top: 2px; }
+
+  /* ===================== WIREFRAME MOCKUPS ===================== */
+  .mockup {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+  }
+  .mockup-bar {
+    background: #F0F2F7;
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .mockup-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .mockup-url {
+    flex: 1; background: var(--white);
+    border-radius: 6px; border: 1px solid var(--border);
+    padding: 3px 12px; font-size: 0.72rem; color: var(--muted);
+    margin: 0 12px;
+  }
+  .mockup-body { display: flex; min-height: 480px; }
+
+  /* App sidebar */
+  .app-sidebar {
+    width: 200px; flex-shrink: 0;
+    background: var(--navy-dk);
+    padding: 20px 0;
+  }
+  .app-sidebar-brand {
+    padding: 0 16px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    margin-bottom: 16px;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    color: var(--gold);
+    font-weight: 700;
+  }
+  .app-sidebar-brand small {
+    display: block; font-family: 'Inter', sans-serif;
+    font-size: 0.65rem; color: rgba(255,255,255,0.4); font-weight: 400; margin-top: 1px;
+    letter-spacing: 0.05em;
+  }
+  .app-nav-item {
+    padding: 9px 16px;
+    font-size: 0.78rem;
+    color: rgba(255,255,255,0.55);
+    display: flex; align-items: center; gap: 9px;
+    cursor: pointer;
+    border-left: 3px solid transparent;
+  }
+  .app-nav-item.active {
+    color: #fff;
+    background: rgba(255,255,255,0.07);
+    border-left-color: var(--gold);
+    font-weight: 600;
+  }
+  .app-nav-group {
+    font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase;
+    color: rgba(255,255,255,0.25); padding: 14px 16px 4px;
+    font-weight: 600;
+  }
+
+  /* App main area */
+  .app-main { flex: 1; overflow: auto; }
+  .app-topbar {
+    padding: 14px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--white);
+  }
+  .app-topbar-title { font-size: 0.95rem; font-weight: 600; color: var(--navy); }
+  .app-topbar-actions { display: flex; gap: 8px; align-items: center; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 16px; border-radius: 6px; font-size: 0.78rem; font-weight: 600; cursor: pointer; border: 1px solid transparent; }
+  .btn-primary { background: var(--navy); color: #fff; }
+  .btn-outline { background: transparent; border-color: var(--border); color: var(--ink-2); }
+  .btn-gold    { background: var(--gold); color: #fff; }
+  .btn-sm { padding: 4px 10px; font-size: 0.7rem; }
+  .app-content { padding: 24px; background: var(--slate); min-height: 400px; }
+
+  /* Stat row */
+  .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
+  .stat-card {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 8px; padding: 16px 18px;
+    border-top: 3px solid var(--navy);
+  }
+  .stat-card.gold { border-top-color: var(--gold); }
+  .stat-card.green { border-top-color: var(--green); }
+  .stat-card.red   { border-top-color: #E53935; }
+  .stat-num { font-size: 1.8rem; font-weight: 700; color: var(--navy); font-family: 'Playfair Display', serif; }
+  .stat-card.gold .stat-num  { color: var(--gold); }
+  .stat-card.green .stat-num { color: var(--green); }
+  .stat-card.red   .stat-num { color: #E53935; }
+  .stat-lbl { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+  /* Table mini */
+  .mini-table { width: 100%; border-collapse: collapse; background: var(--white); border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
+  .mini-table th { background: #F8F9FC; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+  .mini-table td { padding: 11px 14px; font-size: 0.78rem; color: var(--ink-2); border-bottom: 1px solid #F0F2F7; vertical-align: middle; }
+  .mini-table tr:last-child td { border-bottom: none; }
+  .mini-table tr:hover td { background: #FAFBFC; }
+
+  /* Form fields */
+  .form-group { margin-bottom: 16px; }
+  .form-label { display: block; font-size: 0.72rem; font-weight: 600; color: var(--ink-2); margin-bottom: 5px; }
+  .form-field {
+    width: 100%; border: 1px solid var(--border);
+    border-radius: 6px; padding: 9px 12px;
+    font-size: 0.82rem; font-family: 'Inter', sans-serif;
+    color: var(--ink); background: var(--white);
+  }
+  .form-field:focus { outline: 2px solid var(--navy); border-color: transparent; }
+  .form-field.filled { border-color: #C6D4EF; background: #F8FAFF; }
+  .form-hint { font-size: 0.68rem; color: var(--muted); margin-top: 4px; }
+
+  /* Step indicator */
+  .step-indicator { display: flex; align-items: center; gap: 0; margin-bottom: 28px; }
+  .step-item { display: flex; align-items: center; }
+  .step-circle {
+    width: 32px; height: 32px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.78rem; font-weight: 700;
+    border: 2px solid var(--border);
+    background: var(--white); color: var(--muted);
+    flex-shrink: 0;
+  }
+  .step-circle.done { background: var(--green); border-color: var(--green); color: #fff; }
+  .step-circle.active { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .step-line { flex: 1; height: 2px; background: var(--border); min-width: 20px; }
+  .step-line.done { background: var(--green); }
+  .step-label { font-size: 0.65rem; text-align: center; margin-top: 4px; color: var(--muted); white-space: nowrap; }
+  .step-wrap { display: flex; flex-direction: column; align-items: center; }
+
+  /* Annotation */
+  .annotation {
+    position: relative;
+    border-left: 3px solid var(--gold);
+    padding: 10px 14px;
+    background: rgba(201,150,44,0.06);
+    border-radius: 0 6px 6px 0;
+    margin: 12px 0;
+    font-size: 0.78rem;
+    color: var(--ink-2);
+  }
+  .annotation strong { color: var(--gold); }
+
+  .annotation-blue {
+    border-left-color: var(--navy);
+    background: rgba(28,58,110,0.05);
+  }
+  .annotation-blue strong { color: var(--navy); }
+
+  .annotation-green {
+    border-left-color: var(--green);
+    background: rgba(42,122,90,0.06);
+  }
+  .annotation-green strong { color: var(--green); }
+
+  /* Risk pipeline */
+  .risk-pipeline { display: flex; gap: 0; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
+  .risk-segment { flex: 1; padding: 14px 10px; text-align: center; }
+  .risk-segment .r-icon { font-size: 1.3rem; margin-bottom: 4px; }
+  .risk-segment .r-name { font-size: 0.72rem; font-weight: 700; }
+  .risk-segment .r-desc { font-size: 0.63rem; color: rgba(255,255,255,0.75); margin-top: 3px; }
+  .risk-segment .r-rev  { font-size: 0.65rem; margin-top: 6px; background: rgba(255,255,255,0.15); border-radius: 4px; padding: 3px 6px; }
+  .rs-none { background: #6B7280; color: #fff; }
+  .rs-min  { background: #2A7A5A; color: #fff; }
+  .rs-low  { background: #1565C0; color: #fff; }
+  .rs-mod  { background: #E65100; color: #fff; }
+  .rs-high { background: #B71C1C; color: #fff; }
+
+  /* Reviewer form sections */
+  .review-section { margin-bottom: 24px; }
+  .review-section-header {
+    background: var(--navy); color: #fff;
+    padding: 10px 16px; border-radius: 6px 6px 0 0;
+    font-size: 0.82rem; font-weight: 600;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .review-question {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    padding: 12px 16px;
+    border-left: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid #F0F2F7;
+    gap: 12px;
+  }
+  .review-question:last-child { border-bottom: 1px solid var(--border); border-radius: 0 0 6px 6px; }
+  .review-q-text { font-size: 0.78rem; color: var(--ink-2); flex: 1; }
+  .review-q-num  { font-size: 0.72rem; font-weight: 600; color: var(--navy); width: 20px; flex-shrink: 0; }
+  .review-radio-group { display: flex; gap: 6px; flex-shrink: 0; }
+  .rr { padding: 3px 8px; border-radius: 4px; font-size: 0.68rem; font-weight: 600; border: 1px solid; cursor: pointer; }
+  .rr-y { border-color: var(--green); color: var(--green); background: #E8F5E9; }
+  .rr-n { border-color: #E53935; color: #E53935; background: #FFEBEE; }
+  .rr-na { border-color: var(--muted); color: var(--muted); background: #F3F4F6; }
+
+  /* Upload zone */
+  .upload-zone {
+    border: 2px dashed var(--border); border-radius: 8px;
+    padding: 20px; text-align: center;
+    background: #FAFBFC; color: var(--muted);
+    font-size: 0.78rem;
+  }
+  .upload-zone strong { display: block; color: var(--navy); font-size: 0.85rem; margin-bottom: 4px; }
+
+  /* Tag */
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.68rem; font-weight: 600; background: #E8EDFA; color: var(--navy); margin: 2px; }
+
+  /* Checklist */
+  .checklist li { display: flex; align-items: flex-start; gap: 8px; padding: 7px 0; font-size: 0.82rem; color: var(--ink-2); border-bottom: 1px solid #F0F2F7; }
+  .checklist li:last-child { border-bottom: none; }
+  .check-box { width: 16px; height: 16px; border-radius: 3px; border: 2px solid var(--border); flex-shrink: 0; margin-top: 1px; display: flex; align-items: center; justify-content: center; font-size: 0.65rem; }
+  .check-box.checked { background: var(--green); border-color: var(--green); color: #fff; }
+  .check-box.req { border-color: var(--gold); }
+  ul.checklist { list-style: none; }
+
+  /* Notification item */
+  .notif-item { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid #F0F2F7; }
+  .notif-icon { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; }
+  .notif-text strong { display: block; font-size: 0.82rem; color: var(--ink); }
+  .notif-text span { font-size: 0.72rem; color: var(--muted); }
+
+  /* Decision buttons */
+  .decision-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+  .decision-btn {
+    padding: 12px 14px; border-radius: 8px; border: 2px solid;
+    font-size: 0.78rem; font-weight: 600; cursor: pointer;
+    display: flex; align-items: center; gap: 8px;
+    background: none;
+  }
+  .db-approve  { border-color: var(--green); color: var(--green); }
+  .db-minor    { border-color: #1565C0; color: #1565C0; }
+  .db-stipulate{ border-color: var(--gold); color: var(--gold); }
+  .db-revise   { border-color: #E65100; color: #E65100; }
+  .db-reject   { border-color: #B71C1C; color: #B71C1C; }
+
+  /* Timeline */
+  .timeline { position: relative; padding-left: 28px; }
+  .timeline::before { content:''; position: absolute; left: 10px; top: 4px; bottom: 4px; width: 2px; background: var(--border); }
+  .tl-item { position: relative; margin-bottom: 24px; }
+  .tl-dot {
+    position: absolute; left: -23px; top: 2px;
+    width: 14px; height: 14px; border-radius: 50%;
+    border: 2px solid var(--white);
+    box-shadow: 0 0 0 2px;
+  }
+  .tl-dot-navy  { background: var(--navy);  box-shadow-color: var(--navy);  color: var(--navy); }
+  .tl-dot-gold  { background: var(--gold);  color: var(--gold); }
+  .tl-dot-green { background: var(--green); color: var(--green); }
+  .tl-dot-red   { background: #E53935; color: #E53935; }
+  .tl-title { font-size: 0.82rem; font-weight: 600; color: var(--ink); }
+  .tl-meta  { font-size: 0.7rem; color: var(--muted); margin-bottom: 2px; }
+  .tl-desc  { font-size: 0.75rem; color: var(--ink-2); }
+
+  /* Integration diagram */
+  .integration-box {
+    border: 2px solid; border-radius: 10px; padding: 14px 18px;
+    text-align: center; font-size: 0.82rem; font-weight: 600;
+  }
+  .int-current { border-color: var(--navy); background: #E8EDFA; color: var(--navy); }
+  .int-new     { border-color: var(--gold); background: #FFF8E7; color: #7A5A10; }
+  .int-shared  { border-color: var(--green); background: #E8F5EE; color: #194D35; }
+  .int-arrow   { font-size: 1.5rem; text-align: center; color: var(--border); line-height: 1; margin: 6px 0; }
+
+  /* Footer */
+  footer {
+    background: var(--navy-dk); color: rgba(255,255,255,0.55);
+    text-align: center; padding: 28px;
+    font-size: 0.75rem; margin-top: 40px;
+  }
+  footer strong { color: var(--gold); }
+
+  /* ===================== RESPONSIVE ===================== */
+  @media (max-width: 800px) {
+    .cover { padding: 40px 20px; }
+    .cover h1 { font-size: 2rem; }
+    .container { padding: 24px 16px; }
+    .grid-2, .grid-3, .grid-4, .stat-row { grid-template-columns: 1fr; }
+    .app-sidebar { display: none; }
+    .risk-pipeline { flex-direction: column; }
+    .decision-grid { grid-template-columns: 1fr; }
+    .flow-row { flex-direction: column; }
+    .flow-step::after { display: none; }
+  }
+
+  /* ===================== PRINT ===================== */
+  @media print {
+    .nav { display: none; }
+    .page { display: block !important; break-before: page; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ========= COVER ========= -->
+<div class="cover">
+  <div class="cover-badge">UI/UX Design Document · v1.0 · 2025</div>
+  <h1><span>Ethix</span>Track</h1>
+  <p class="cover-sub">Research Ethics Committee Management System — Africa University</p>
+  <div class="cover-divider"></div>
+  <p class="cover-desc">
+    A proposed module within Africa University's existing Grants Management System, digitising the full lifecycle of AUREC ethics applications — from researcher submission through reviewer allocation, risk classification, and final committee decision.
+  </p>
+  <div class="cover-meta">
+    <div class="cover-meta-item"><label>Client</label><span>Africa University Research Ethics Committee (AUREC)</span></div>
+    <div class="cover-meta-item"><label>System</label><span>EthixTrack — Grants Management System Module</span></div>
+    <div class="cover-meta-item"><label>Lead</label><span>Ms Elizabeth Mafu, CEAS</span></div>
+    <div class="cover-meta-item"><label>Document type</label><span>UI/UX Workflow & Wireframe Specification</span></div>
+  </div>
+</div>
+
+<!-- ========= NAV ========= -->
+<nav class="nav">
+  <div class="nav-logo">Ethix<span>Track</span></div>
+  <button class="nav-btn active" onclick="showPage('overview')"><span class="dot" style="background:#1C3A6E"></span>Overview</button>
+  <button class="nav-btn" onclick="showPage('workflow')"><span class="dot" style="background:#C9962C"></span>Workflow</button>
+  <button class="nav-btn" onclick="showPage('researcher')"><span class="dot" style="background:#1565C0"></span>Researcher</button>
+  <button class="nav-btn" onclick="showPage('officer')"><span class="dot" style="background:#BF360C"></span>AUREC Officer</button>
+  <button class="nav-btn" onclick="showPage('reviewer')"><span class="dot" style="background:#2A7A5A"></span>Reviewer</button>
+  <button class="nav-btn" onclick="showPage('risk')"><span class="dot" style="background:#E65100"></span>Risk Framework</button>
+  <button class="nav-btn" onclick="showPage('notifications')"><span class="dot" style="background:#6A1B9A"></span>Notifications</button>
+  <button class="nav-btn" onclick="showPage('integration')"><span class="dot" style="background:#37474F"></span>Integration</button>
+</nav>
+
+<!-- ======================================================
+     PAGE 1 · OVERVIEW
+     ====================================================== -->
+<div id="page-overview" class="page active">
+<div class="container">
+
+  <div class="section-header">
+    <div class="section-badge">System Overview</div>
+    <h2 class="section-title">EthixTrack at a Glance</h2>
+    <p class="section-desc">A digitised, role-based platform replacing AUREC's manual email-based process with automated workflows, real-time tracking, and structured review management.</p>
+  </div>
+
+  <!-- Roles -->
+  <div class="card" style="margin-bottom:24px;">
+    <div class="card-title">User Roles &amp; Access Levels</div>
+    <div class="card-meta">Five distinct stakeholder groups, each with a tailored dashboard and permission set</div>
+    <div class="grid-3" style="gap:12px; margin-top:4px;">
+
+      <div style="border:1px solid #E8EDFA; border-radius:8px; padding:16px;">
+        <div class="role-chip role-researcher" style="margin-bottom:10px;">👩‍🔬 Researcher</div>
+        <p style="font-size:0.78rem; color:var(--ink-2); margin-bottom:8px;">Students, staff, and outside researchers submitting protocols for ethics review.</p>
+        <div style="font-size:0.72rem; color:var(--muted);">
+          <div>✓ Submit &amp; track applications</div>
+          <div>✓ Upload supporting documents</div>
+          <div>✓ Receive reviewer feedback</div>
+          <div>✓ Resubmit revised proposals</div>
+          <div>✓ Access researcher dashboard resources</div>
+        </div>
+      </div>
+
+      <div style="border:1px solid #FFF3E0; border-radius:8px; padding:16px;">
+        <div class="role-chip role-officer" style="margin-bottom:10px;">🏛️ AUREC Officer</div>
+        <p style="font-size:0.78rem; color:var(--ink-2); margin-bottom:8px;">Administrative officer overseeing the full review pipeline and compliance.</p>
+        <div style="font-size:0.72rem; color:var(--muted);">
+          <div>✓ Receive &amp; validate submissions</div>
+          <div>✓ Classify risk &amp; assign reviewers</div>
+          <div>✓ Monitor review progress &amp; deadlines</div>
+          <div>✓ Schedule committee meetings</div>
+          <div>✓ Generate compliance reports</div>
+          <div>✓ Process reviewer remuneration</div>
+        </div>
+      </div>
+
+      <div style="border:1px solid #E8F5E9; border-radius:8px; padding:16px;">
+        <div class="role-chip role-reviewer" style="margin-bottom:10px;">🔍 Reviewer</div>
+        <p style="font-size:0.78rem; color:var(--ink-2); margin-bottom:8px;">Committee members assigned protocols based on expertise, availability, and research area.</p>
+        <div style="font-size:0.72rem; color:var(--muted);">
+          <div>✓ Accept/decline allocated applications</div>
+          <div>✓ Download &amp; review full proposal pack</div>
+          <div>✓ Insert structured comments</div>
+          <div>✓ Submit formal recommendation</div>
+          <div>✓ Update review status in real-time</div>
+        </div>
+      </div>
+
+      <div style="border:1px solid #F3E5F5; border-radius:8px; padding:16px;">
+        <div class="role-chip role-chair" style="margin-bottom:10px;">⚖️ Ethics Board Chair</div>
+        <p style="font-size:0.78rem; color:var(--ink-2); margin-bottom:8px;">Provides final sign-off on full committee reviews and oversees governance.</p>
+        <div style="font-size:0.72rem; color:var(--muted);">
+          <div>✓ View aggregated review reports</div>
+          <div>✓ Issue final ethics clearance</div>
+          <div>✓ Convene &amp; chair committee meetings</div>
+          <div>✓ Access board-level analytics</div>
+        </div>
+      </div>
+
+      <div style="border:1px solid #FCE4EC; border-radius:8px; padding:16px;">
+        <div class="role-chip role-admin" style="margin-bottom:10px;">⚙️ System Admin</div>
+        <p style="font-size:0.78rem; color:var(--ink-2); margin-bottom:8px;">AU IT Department maintains system settings, user accounts, and data security.</p>
+        <div style="font-size:0.72rem; color:var(--muted);">
+          <div>✓ Manage user accounts &amp; roles</div>
+          <div>✓ Configure workflow settings</div>
+          <div>✓ Monitor system health &amp; audit logs</div>
+          <div>✓ Data backup &amp; security</div>
+        </div>
+      </div>
+
+      <div style="border:1px solid #E0F2FE; border-radius:8px; padding:16px; background:#F0F8FF;">
+        <div style="font-size:0.8rem; font-weight:700; color:#0369A1; margin-bottom:8px;">🔗 Integration Note</div>
+        <p style="font-size:0.78rem; color:var(--ink-2); margin-bottom:8px;">EthixTrack is a <strong>module within the existing Grants Management System</strong>. Researchers who already have a GMS account use the same login. EthixTrack adds the <em>Ethics</em> section to their existing portal.</p>
+        <div class="tag">SSO Login</div>
+        <div class="tag">Shared Database</div>
+        <div class="tag">GMS Integration</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Review Types -->
+  <div class="card" style="margin-bottom:24px;">
+    <div class="card-title">Review Type Classification</div>
+    <div class="card-meta">The system automatically recommends a review type based on the ethical risk checklist; the AUREC Officer confirms</div>
+    <div class="grid-3" style="margin-top:8px;">
+      <div style="border-top:3px solid var(--green); border-radius:0 0 8px 8px; border:1px solid var(--border); border-top:3px solid var(--green); padding:14px;">
+        <div style="font-size:0.82rem; font-weight:700; color:var(--green); margin-bottom:6px;">🟢 Exempt Review</div>
+        <div style="font-size:0.72rem; color:var(--ink-2);">No human subjects or fully anonymised public data. Eligible students: undergraduates with no risk. Fast-tracked within 5 days.</div>
+      </div>
+      <div style="border:1px solid var(--border); border-top:3px solid #1565C0; border-radius:0 0 8px 8px; padding:14px;">
+        <div style="font-size:0.82rem; font-weight:700; color:#1565C0; margin-bottom:6px;">🔵 Expedited Review</div>
+        <div style="font-size:0.72rem; color:var(--ink-2);">Minimal/low risk studies. Assigned to 1–2 reviewers. Turnaround target: 10 working days.</div>
+      </div>
+      <div style="border:1px solid var(--border); border-top:3px solid #B71C1C; border-radius:0 0 8px 8px; padding:14px;">
+        <div style="font-size:0.82rem; font-weight:700; color:#B71C1C; margin-bottom:6px;">🔴 Full Committee Review</div>
+        <div style="font-size:0.72rem; color:var(--ink-2);">Moderate/high risk, vulnerable populations, clinical trials. Full committee meeting required. 2–4 weeks.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Key Features -->
+  <div class="section-header" style="margin-top:32px;">
+    <div class="section-badge">Feature Summary</div>
+    <h2 class="section-title">Core Module Features</h2>
+  </div>
+  <div class="grid-4">
+    <div class="card">
+      <div style="font-size:1.5rem; margin-bottom:8px;">📋</div>
+      <div class="card-title">Smart Application Form</div>
+      <div style="font-size:0.75rem; color:var(--muted);">Multi-step, conditional logic form. Sections unlock based on researcher type (undergrad, postgrad, staff, external).</div>
+    </div>
+    <div class="card">
+      <div style="font-size:1.5rem; margin-bottom:8px;">⚡</div>
+      <div class="card-title">Auto-Completeness Check</div>
+      <div style="font-size:0.75rem; color:var(--muted);">Pre-submission validation flags missing documents or fields before the protocol enters the review queue.</div>
+    </div>
+    <div class="card">
+      <div style="font-size:1.5rem; margin-bottom:8px;">🎯</div>
+      <div class="card-title">Reviewer Matching</div>
+      <div style="font-size:0.75rem; color:var(--muted);">Officer assigns reviewers based on research area, availability, and risk level. Reviewers confirm within 2 days.</div>
+    </div>
+    <div class="card">
+      <div style="font-size:1.5rem; margin-bottom:8px;">📊</div>
+      <div class="card-title">Real-Time Tracking</div>
+      <div style="font-size:0.75rem; color:var(--muted);">Researchers see live status updates. Officers view pipeline analytics by college, risk level, and reviewer.</div>
+    </div>
+    <div class="card">
+      <div style="font-size:1.5rem; margin-bottom:8px;">🔔</div>
+      <div class="card-title">Automated Notifications</div>
+      <div style="font-size:0.75rem; color:var(--muted);">Email alerts for submissions, assignments, deadlines, decisions, and revision requests.</div>
+    </div>
+    <div class="card">
+      <div style="font-size:1.5rem; margin-bottom:8px;">📁</div>
+      <div class="card-title">Document Management</div>
+      <div style="font-size:0.75rem; color:var(--muted);">Version-controlled uploads. Proposals, consent forms, tools, payment proof — all stored securely with audit trail.</div>
+    </div>
+    <div class="card">
+      <div style="font-size:1.5rem; margin-bottom:8px;">🛡️</div>
+      <div class="card-title">Audit Trail</div>
+      <div style="font-size:0.75rem; color:var(--muted);">Every action timestamped and logged. Full compliance record for institutional reporting and regulatory audits.</div>
+    </div>
+    <div class="card">
+      <div style="font-size:1.5rem; margin-bottom:8px;">📤</div>
+      <div class="card-title">Report Export</div>
+      <div style="font-size:0.75rem; color:var(--muted);">AUREC Officers can export application summaries, reviewer performance, and timeline compliance reports.</div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ======================================================
+     PAGE 2 · WORKFLOW
+     ====================================================== -->
+<div id="page-workflow" class="page">
+<div class="container">
+
+  <div class="section-header">
+    <div class="section-badge">Process Design</div>
+    <h2 class="section-title">End-to-End Application Workflow</h2>
+    <p class="section-desc">From researcher submission to final ethics clearance certificate — every stage, actor, and decision point.</p>
+  </div>
+
+  <!-- HIGH-LEVEL FLOW -->
+  <div class="card" style="margin-bottom:32px;">
+    <div class="card-title" style="margin-bottom:16px;">High-Level Process Stages</div>
+    <div class="flow-row">
+      <div class="flow-step">
+        <div class="flow-wrap">
+          <div class="flow-icon" style="background:#E8EDFA; border-color:var(--navy); color:var(--navy);">📝</div>
+          <div class="flow-label">1. Submission</div>
+          <div class="flow-sub">Researcher</div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-wrap">
+          <div class="flow-icon" style="background:#FFF8E7; border-color:var(--gold); color:var(--gold);">✅</div>
+          <div class="flow-label">2. Validation</div>
+          <div class="flow-sub">System + Officer</div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-wrap">
+          <div class="flow-icon" style="background:#FFF3E0; border-color:#BF360C; color:#BF360C;">⚖️</div>
+          <div class="flow-label">3. Risk Class.</div>
+          <div class="flow-sub">AUREC Officer</div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-wrap">
+          <div class="flow-icon" style="background:#E8F5E9; border-color:var(--green); color:var(--green);">👥</div>
+          <div class="flow-label">4. Reviewer Assign.</div>
+          <div class="flow-sub">AUREC Officer</div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-wrap">
+          <div class="flow-icon" style="background:#E3F2FD; border-color:#1565C0; color:#1565C0;">🔍</div>
+          <div class="flow-label">5. Review</div>
+          <div class="flow-sub">Reviewer(s)</div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-wrap">
+          <div class="flow-icon" style="background:#F3E5F5; border-color:#6A1B9A; color:#6A1B9A);">📋</div>
+          <div class="flow-label">6. Decision</div>
+          <div class="flow-sub">Reviewer / Chair</div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-wrap">
+          <div class="flow-icon" style="background:#E8F5E9; border-color:var(--green); color:var(--green);">🏆</div>
+          <div class="flow-label">7. Clearance</div>
+          <div class="flow-sub">System</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DETAILED WORKFLOW TABLE -->
+  <div class="card" style="margin-bottom:24px;">
+    <div class="card-title" style="margin-bottom:16px;">Detailed Stage Breakdown</div>
+    <table class="mini-table">
+      <thead>
+        <tr>
+          <th>Stage</th>
+          <th>Actor</th>
+          <th>System Actions</th>
+          <th>Outputs</th>
+          <th>Timelines</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>1. Pre-Submission</strong></td>
+          <td><span class="role-chip role-researcher">Researcher</span></td>
+          <td>Register/login, fill multi-step form, upload documents, complete ethical checklist, pay fee</td>
+          <td>Draft application saved; checklist auto-scored</td>
+          <td>Researcher's discretion</td>
+        </tr>
+        <tr>
+          <td><strong>2. Submission &amp; Auto-Validation</strong></td>
+          <td><span class="role-chip role-researcher">Researcher</span> + System</td>
+          <td>System checks all required fields and attachments; flags missing items; researcher previews and confirms</td>
+          <td>Protocol number assigned; confirmation email sent</td>
+          <td>Immediate (automated)</td>
+        </tr>
+        <tr>
+          <td><strong>3. Administrative Review</strong></td>
+          <td><span class="role-chip role-officer">AUREC Officer</span></td>
+          <td>Officer views checklist score, verifies payment receipt, confirms review type (Exempt / Expedited / Full)</td>
+          <td>Review type confirmed; risk level set</td>
+          <td>1–2 working days</td>
+        </tr>
+        <tr>
+          <td><strong>4. Reviewer Assignment</strong></td>
+          <td><span class="role-chip role-officer">AUREC Officer</span></td>
+          <td>Officer selects 1–3 reviewers based on research area, availability, and risk; system sends invitation to reviewers</td>
+          <td>Reviewers notified; 2-day acceptance window opens</td>
+          <td>Day 2–3</td>
+        </tr>
+        <tr>
+          <td><strong>5. Reviewer Acceptance</strong></td>
+          <td><span class="role-chip role-reviewer">Reviewer</span></td>
+          <td>Reviewer accepts or declines. If declined, officer re-assigns. Reviewer confirms ability to complete within 2 weeks.</td>
+          <td>Status → "Under Review"; researcher notified</td>
+          <td>Within 2 days of assignment</td>
+        </tr>
+        <tr>
+          <td><strong>6. Protocol Review</strong></td>
+          <td><span class="role-chip role-reviewer">Reviewer</span></td>
+          <td>Downloads proposal pack; completes structured review form (Sections A–D); inserts comments per section; updates review status</td>
+          <td>Completed review form with comments saved</td>
+          <td>Max 2 weeks</td>
+        </tr>
+        <tr>
+          <td><strong>7. Recommendation</strong></td>
+          <td><span class="role-chip role-reviewer">Reviewer</span></td>
+          <td>Selects one of five formal decisions; adds explanatory notes; submits recommendation to AUREC Officer</td>
+          <td>Recommendation report generated</td>
+          <td>End of review period</td>
+        </tr>
+        <tr>
+          <td><strong>8. Final Decision</strong></td>
+          <td><span class="role-chip role-officer">AUREC Officer</span> / <span class="role-chip role-chair">Chair</span></td>
+          <td>For expedited: officer issues decision. For full committee: Chair convenes meeting, issues final decision.</td>
+          <td>Decision letter generated; researcher notified</td>
+          <td>1–5 days post-review</td>
+        </tr>
+        <tr>
+          <td><strong>9. Outcome Paths</strong></td>
+          <td>System + Researcher</td>
+          <td>Approved → clearance certificate issued. Revision → researcher resubmits specific sections. Rejected → researcher notified with grounds.</td>
+          <td>Ethics clearance certificate (PDF) or revision request</td>
+          <td>Clearance: immediate. Revision: researcher timeline.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- DECISION OUTCOMES -->
+  <div class="section-badge" style="margin-bottom:10px;">Reviewer Decision Outcomes</div>
+  <div class="grid-2" style="margin-bottom:24px;">
+    <div class="card">
+      <div class="card-title" style="margin-bottom:12px;">Five Formal Recommendations</div>
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-dot tl-dot-green" style="box-shadow:0 0 0 2px var(--green);"></div>
+          <div class="tl-title">Approve as Submitted</div>
+          <div class="tl-desc">No changes required. Ethics clearance issued immediately.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot tl-dot-navy" style="box-shadow:0 0 0 2px var(--navy);"></div>
+          <div class="tl-title">Approve with Minor Modifications</div>
+          <div class="tl-desc">Small changes needed. Researcher revises and resubmits without full re-review.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot" style="background:var(--gold); box-shadow:0 0 0 2px var(--gold);"></div>
+          <div class="tl-title">Approve — Final Instruments Required</div>
+          <div class="tl-desc">Proposal accepted, but final data collection instruments must be resubmitted before fieldwork begins.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot" style="background:#E65100; box-shadow:0 0 0 2px #E65100;"></div>
+          <div class="tl-title">Approve Subject to Revisions</div>
+          <div class="tl-desc">Significant revisions required. Reviewer must review revised sections again.</div>
+        </div>
+        <div class="tl-item" style="margin-bottom:0;">
+          <div class="tl-dot tl-dot-red" style="box-shadow:0 0 0 2px #E53935;"></div>
+          <div class="tl-title">Reject</div>
+          <div class="tl-desc">Proposal fails ethical standards. Detailed grounds provided. Researcher may re-apply.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="margin-bottom:12px;">Application Status Lifecycle</div>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span class="status status-draft">Draft</span>
+          <span style="font-size:0.72rem; color:var(--muted);">Researcher is building the application</span>
+        </div>
+        <div style="font-size:0.9rem; color:var(--border); padding-left:20px;">↓</div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span class="status status-submitted">Submitted</span>
+          <span style="font-size:0.72rem; color:var(--muted);">Awaiting administrative validation</span>
+        </div>
+        <div style="font-size:0.9rem; color:var(--border); padding-left:20px;">↓</div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span class="status status-assigned">Assigned</span>
+          <span style="font-size:0.72rem; color:var(--muted);">Reviewer(s) allocated by AUREC Officer</span>
+        </div>
+        <div style="font-size:0.9rem; color:var(--border); padding-left:20px;">↓</div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span class="status status-review">Under Review</span>
+          <span style="font-size:0.72rem; color:var(--muted);">Reviewers actively reviewing the protocol</span>
+        </div>
+        <div style="font-size:0.9rem; color:var(--border); padding-left:20px;">↓</div>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <span class="status status-approved">Approved</span>
+          <span class="status status-revision">Revision Required</span>
+          <span class="status status-rejected">Rejected</span>
+        </div>
+      </div>
+      <div class="annotation" style="margin-top:16px;">
+        <strong>Note:</strong> For revision-required applications, the status returns to <em>Submitted</em> after researcher resubmission, following the same workflow from the validation stage.
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ======================================================
+     PAGE 3 · RESEARCHER
+     ====================================================== -->
+<div id="page-researcher" class="page">
+<div class="container">
+
+  <div class="section-header">
+    <div class="section-badge">Researcher Experience</div>
+    <h2 class="section-title">Researcher Portal Screens</h2>
+    <p class="section-desc">Three key views: the researcher dashboard, multi-step application form, and application status tracker.</p>
+  </div>
+
+  <!-- SCREEN 1: RESEARCHER DASHBOARD -->
+  <div class="section-badge" style="margin-bottom:8px;">Screen 1 of 3 — Researcher Dashboard</div>
+  <div class="mockup" style="margin-bottom:32px;">
+    <div class="mockup-bar">
+      <div class="mockup-dot" style="background:#FF5F57;"></div>
+      <div class="mockup-dot" style="background:#FEBC2E;"></div>
+      <div class="mockup-dot" style="background:#28C840;"></div>
+      <div class="mockup-url">ethixtrack.africau.edu/researcher/dashboard</div>
+    </div>
+    <div class="mockup-body">
+      <div class="app-sidebar">
+        <div class="app-sidebar-brand">EthixTrack<small>GRANTS MANAGEMENT SYSTEM</small></div>
+        <div class="app-nav-group">My Ethics</div>
+        <div class="app-nav-item active">🏠 Dashboard</div>
+        <div class="app-nav-item">📝 New Application</div>
+        <div class="app-nav-item">📂 My Applications</div>
+        <div class="app-nav-item">📄 Clearance Certificates</div>
+        <div class="app-nav-group">Resources</div>
+        <div class="app-nav-item">🔔 Funding Alerts</div>
+        <div class="app-nav-item">📚 Ethics Guidelines</div>
+        <div class="app-nav-item">💬 Community Forum</div>
+        <div class="app-nav-item">📅 Events &amp; Workshops</div>
+        <div class="app-nav-item">🤝 Collaboration Hub</div>
+        <div class="app-nav-item">👨‍⚕️ Ask an Ethicist</div>
+        <div class="app-nav-group">Tools</div>
+        <div class="app-nav-item">🔗 Zotero / Mendeley</div>
+        <div class="app-nav-item">⚙️ Account Settings</div>
+      </div>
+      <div class="app-main">
+        <div class="app-topbar">
+          <div class="app-topbar-title">Welcome back, Researcher</div>
+          <div class="app-topbar-actions">
+            <button class="btn btn-outline btn-sm">🔔 3</button>
+            <button class="btn btn-primary btn-sm">+ New Application</button>
+          </div>
+        </div>
+        <div class="app-content">
+          <!-- Stats -->
+          <div class="stat-row">
+            <div class="stat-card"><div class="stat-num">3</div><div class="stat-lbl">Total Applications</div></div>
+            <div class="stat-card gold"><div class="stat-num">1</div><div class="stat-lbl">Under Review</div></div>
+            <div class="stat-card green"><div class="stat-num">1</div><div class="stat-lbl">Approved</div></div>
+            <div class="stat-card red"><div class="stat-num">1</div><div class="stat-lbl">Revision Required</div></div>
+          </div>
+
+          <!-- My Applications -->
+          <div style="margin-bottom:20px;">
+            <div style="font-size:0.82rem; font-weight:600; color:var(--navy); margin-bottom:10px;">My Applications</div>
+            <table class="mini-table">
+              <thead>
+                <tr><th>Protocol No.</th><th>Study Title</th><th>Submitted</th><th>Risk Level</th><th>Status</th><th></th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>AUREC-2025-047</strong></td>
+                  <td>Digital health literacy among adolescents</td>
+                  <td>12 Nov 2025</td>
+                  <td><span class="risk risk-mod"><span class="dot"></span>Moderate</span></td>
+                  <td><span class="status status-review">Under Review</span></td>
+                  <td><button class="btn btn-outline btn-sm">View</button></td>
+                </tr>
+                <tr>
+                  <td><strong>AUREC-2025-031</strong></td>
+                  <td>AI in smallholder farming: Manicaland survey</td>
+                  <td>3 Oct 2025</td>
+                  <td><span class="risk risk-low"><span class="dot"></span>Low</span></td>
+                  <td><span class="status status-approved">Approved</span></td>
+                  <td><button class="btn btn-outline btn-sm">Certificate</button></td>
+                </tr>
+                <tr>
+                  <td><strong>AUREC-2025-052</strong></td>
+                  <td>IKS-informed evaluation of TraceAI</td>
+                  <td>18 Nov 2025</td>
+                  <td><span class="risk risk-min"><span class="dot"></span>Minimal</span></td>
+                  <td><span class="status status-revision">Revision Required</span></td>
+                  <td><button class="btn btn-gold btn-sm">Revise</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Resources row -->
+          <div style="font-size:0.82rem; font-weight:600; color:var(--navy); margin-bottom:10px;">Quick Resources</div>
+          <div style="display:grid; grid-template-columns: repeat(3,1fr); gap:10px;">
+            <div style="background:var(--white); border:1px solid var(--border); border-radius:8px; padding:12px;">
+              <div style="font-size:0.75rem; font-weight:600; color:var(--navy); margin-bottom:4px;">🌍 Ethics Guidelines</div>
+              <div style="font-size:0.68rem; color:var(--muted);">Belmont Report · Helsinki · CIOMS · MRCZ · ICH-GCP · UNESCO</div>
+            </div>
+            <div style="background:var(--white); border:1px solid var(--border); border-radius:8px; padding:12px;">
+              <div style="font-size:0.75rem; font-weight:600; color:var(--navy); margin-bottom:4px;">💰 Funding Alerts</div>
+              <div style="font-size:0.68rem; color:var(--muted);">NIH · Wellcome Trust · African Academy of Sciences · NGO grants</div>
+            </div>
+            <div style="background:var(--white); border:1px solid var(--border); border-radius:8px; padding:12px;">
+              <div style="font-size:0.75rem; font-weight:600; color:var(--navy); margin-bottom:4px;">📅 Upcoming Events</div>
+              <div style="font-size:0.68rem; color:var(--muted);">Research Ethics Workshop — Jan 15 · AASIKS Conference — Aug 18</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="annotation" style="margin-bottom:24px;">
+    <strong>Design note:</strong> The left navigation includes both ethics workflow items (New Application, My Applications, Clearance Certificates) and a rich resource library (Ethics Guidelines, Funding Alerts, Community Forum, Ask an Ethicist). This reflects the AUREC requirement for researchers to have contextual access to ethical standards and peer resources from within the same portal.
+  </div>
+
+  <!-- SCREEN 2: APPLICATION FORM -->
+  <div class="section-badge" style="margin-bottom:8px;">Screen 2 of 3 — Multi-Step Application Form</div>
+  <div class="mockup" style="margin-bottom:16px;">
+    <div class="mockup-bar">
+      <div class="mockup-dot" style="background:#FF5F57;"></div>
+      <div class="mockup-dot" style="background:#FEBC2E;"></div>
+      <div class="mockup-dot" style="background:#28C840;"></div>
+      <div class="mockup-url">ethixtrack.africau.edu/researcher/applications/new</div>
+    </div>
+    <div class="mockup-body">
+      <div class="app-sidebar">
+        <div class="app-sidebar-brand">EthixTrack<small>GRANTS MANAGEMENT SYSTEM</small></div>
+        <div class="app-nav-group">Application Steps</div>
+        <div class="app-nav-item active">① Biodata &amp; Study Info</div>
+        <div class="app-nav-item" style="opacity:0.45;">② Research Details</div>
+        <div class="app-nav-item" style="opacity:0.45;">③ Ethics Checklist</div>
+        <div class="app-nav-item" style="opacity:0.45;">④ Documents &amp; Payment</div>
+        <div class="app-nav-item" style="opacity:0.45;">⑤ Preview &amp; Submit</div>
+        <div class="app-nav-group">Application Fee Guide</div>
+        <div class="app-nav-item" style="font-size:0.68rem;">Undergraduate: $15 USD</div>
+        <div class="app-nav-item" style="font-size:0.68rem;">Postgraduate/Staff: $30 USD</div>
+        <div class="app-nav-item" style="font-size:0.68rem;">External Researcher: $50 USD</div>
+      </div>
+      <div class="app-main">
+        <div class="app-topbar">
+          <div class="app-topbar-title">New Ethics Application — Step 1 of 5</div>
+          <div class="app-topbar-actions">
+            <button class="btn btn-outline btn-sm">Save Draft</button>
+          </div>
+        </div>
+        <div class="app-content">
+          <!-- Step indicator -->
+          <div class="step-indicator">
+            <div class="step-wrap"><div class="step-circle active">1</div><div class="step-label">Biodata</div></div>
+            <div class="step-line"></div>
+            <div class="step-wrap"><div class="step-circle">2</div><div class="step-label">Research</div></div>
+            <div class="step-line"></div>
+            <div class="step-wrap"><div class="step-circle">3</div><div class="step-label">Ethics Check</div></div>
+            <div class="step-line"></div>
+            <div class="step-wrap"><div class="step-circle">4</div><div class="step-label">Documents</div></div>
+            <div class="step-line"></div>
+            <div class="step-wrap"><div class="step-circle">5</div><div class="step-label">Submit</div></div>
+          </div>
+
+          <div class="grid-2" style="gap:16px;">
+            <div class="card" style="padding:16px;">
+              <div class="card-title" style="margin-bottom:12px;">Principal Investigator Details</div>
+              <div class="form-group">
+                <label class="form-label">Full Name of PI / Researcher *</label>
+                <input class="form-field filled" value="Dr Jane Mutsambiwa" readonly>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Nationality *</label>
+                <input class="form-field filled" value="Zimbabwean" readonly>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Academic Title</label>
+                <input class="form-field" placeholder="e.g. Lecturer, Senior Researcher">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Existing Qualifications *</label>
+                <input class="form-field" placeholder="e.g. PhD Public Health, MBChB">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Researcher Type *</label>
+                <select class="form-field">
+                  <option>Postgraduate Student</option>
+                  <option>Undergraduate Student</option>
+                  <option>Staff / Academic</option>
+                  <option>External Researcher</option>
+                </select>
+                <div class="form-hint">This determines the fee amount and required checklist items</div>
+              </div>
+            </div>
+
+            <div class="card" style="padding:16px;">
+              <div class="card-title" style="margin-bottom:12px;">Study Information</div>
+              <div class="form-group">
+                <label class="form-label">Study Title *</label>
+                <input class="form-field" placeholder="Full title of your research study">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Research Area / Discipline *</label>
+                <select class="form-field">
+                  <option>Public Health</option>
+                  <option>Social Sciences</option>
+                  <option>Computer Science / AI</option>
+                  <option>Medicine / Clinical</option>
+                  <option>Agriculture</option>
+                  <option>Education</option>
+                  <option>Other</option>
+                </select>
+              </div>
+              <div class="grid-2">
+                <div class="form-group">
+                  <label class="form-label">Start Date *</label>
+                  <input class="form-field" type="date">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Expected Duration *</label>
+                  <input class="form-field" placeholder="e.g. 6 months">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Study Site(s) in Zimbabwe *</label>
+                <input class="form-field" placeholder="e.g. Mutasa District, Manicaland Province">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Sites Outside Zimbabwe</label>
+                <input class="form-field" placeholder="If applicable">
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:flex-end; margin-top:16px;">
+            <button class="btn btn-primary">Next: Research Details →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="annotation annotation-blue" style="margin-bottom:24px;">
+    <strong>Step 3 — Ethics Checklist:</strong> The checklist auto-scores the application across 5 dimensions: human involvement, use of public data, vulnerable population, adverse event reporting potential, and experimental nature. The score suggests a preliminary risk level (No Risk → High Risk), which the AUREC Officer confirms.
+  </div>
+
+  <!-- STEP 4: DOCUMENTS -->
+  <div class="section-badge" style="margin-bottom:8px;">Step 4 Detail — Document Uploads &amp; Payment</div>
+  <div class="card" style="margin-bottom:24px;">
+    <div class="card-title" style="margin-bottom:16px;">Required Attachments — Conditional by Researcher Type</div>
+    <div class="grid-2">
+      <div>
+        <div style="font-size:0.78rem; font-weight:600; margin-bottom:10px; color:var(--navy);">All Applicants</div>
+        <ul class="checklist">
+          <li><div class="check-box checked">✓</div>Research Proposal (Chapter 1–3 for postgrad; full for undergrad)</li>
+          <li><div class="check-box checked">✓</div>Informed Consent Form (English + local language if applicable)</li>
+          <li><div class="check-box req"></div>Data Collection Instruments (Questionnaires, Interview Guides)</li>
+          <li><div class="check-box req"></div>Proof of Payment of Application Fee (Receipt from AU Business Office)</li>
+          <li><div class="check-box req"></div>Study Budget and Timeframe</li>
+          <li><div class="check-box req"></div>Approval Letter from Study Site Authority</li>
+        </ul>
+      </div>
+      <div>
+        <div style="font-size:0.78rem; font-weight:600; margin-bottom:10px; color:var(--navy);">Conditional Requirements</div>
+        <ul class="checklist">
+          <li><div class="check-box req"></div><div><strong>Students only:</strong> Supervisor Approval Letter (signed)</div></li>
+          <li><div class="check-box req"></div><div><strong>Postgrad only:</strong> Proposal Summary (format as per AUREC guidelines)</div></li>
+          <li><div class="check-box req"></div><div><strong>PhD / DPhil only:</strong> Full Curriculum Vitae</div></li>
+          <li><div class="check-box req"></div><div><strong>If advertising for participants:</strong> Recruitment materials (flyer, letter, card)</div></li>
+          <li><div class="check-box req"></div><div><strong>If vulnerable populations:</strong> Enhanced consent forms and protection plan</div></li>
+        </ul>
+        <div class="annotation" style="margin-top:12px;">
+          <strong>Key:</strong> <span style="background:#E8F5E9; color:var(--green); padding:1px 6px; border-radius:3px; font-size:0.72rem; font-weight:600;">✓ Uploaded</span> &nbsp; <span style="background:#FFF8E7; color:var(--gold); padding:1px 6px; border-radius:3px; font-size:0.72rem; font-weight:600;">◯ Required</span>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:20px;">
+      <div class="upload-zone">
+        <strong>📎 Click to upload or drag and drop</strong>
+        PDF, DOC, DOCX accepted · Max 10MB per file
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ======================================================
+     PAGE 4 · AUREC OFFICER
+     ====================================================== -->
+<div id="page-officer" class="page">
+<div class="container">
+
+  <div class="section-header">
+    <div class="section-badge">AUREC Officer Experience</div>
+    <h2 class="section-title">Officer Dashboard &amp; Management Screens</h2>
+    <p class="section-desc">The officer's command centre: application pipeline, risk classification, reviewer assignment, and reporting.</p>
+  </div>
+
+  <!-- OFFICER DASHBOARD -->
+  <div class="section-badge" style="margin-bottom:8px;">Screen 1 of 3 — AUREC Officer Dashboard</div>
+  <div class="mockup" style="margin-bottom:24px;">
+    <div class="mockup-bar">
+      <div class="mockup-dot" style="background:#FF5F57;"></div>
+      <div class="mockup-dot" style="background:#FEBC2E;"></div>
+      <div class="mockup-dot" style="background:#28C840;"></div>
+      <div class="mockup-url">ethixtrack.africau.edu/officer/dashboard</div>
+    </div>
+    <div class="mockup-body">
+      <div class="app-sidebar">
+        <div class="app-sidebar-brand">EthixTrack<small>AUREC OFFICER</small></div>
+        <div class="app-nav-group">Applications</div>
+        <div class="app-nav-item active">📊 Dashboard</div>
+        <div class="app-nav-item">📥 Received (14)</div>
+        <div class="app-nav-item">🔍 Under Review (8)</div>
+        <div class="app-nav-item">✅ Reviewed (23)</div>
+        <div class="app-nav-item">↩️ Returned / Rejected (5)</div>
+        <div class="app-nav-group">Management</div>
+        <div class="app-nav-item">👥 Reviewer Pool</div>
+        <div class="app-nav-item">📅 Committee Schedule</div>
+        <div class="app-nav-item">💰 Remuneration</div>
+        <div class="app-nav-group">Reports</div>
+        <div class="app-nav-item">📈 Analytics</div>
+        <div class="app-nav-item">📄 Export Reports</div>
+        <div class="app-nav-item">🔍 Audit Trail</div>
+      </div>
+      <div class="app-main">
+        <div class="app-topbar">
+          <div class="app-topbar-title">AUREC Officer — Overview Dashboard</div>
+          <div class="app-topbar-actions">
+            <button class="btn btn-outline btn-sm">Export Report</button>
+            <button class="btn btn-primary btn-sm">Schedule Meeting</button>
+          </div>
+        </div>
+        <div class="app-content">
+          <div class="stat-row">
+            <div class="stat-card"><div class="stat-num">14</div><div class="stat-lbl">Applications Received</div></div>
+            <div class="stat-card gold"><div class="stat-num">8</div><div class="stat-lbl">Under Review</div></div>
+            <div class="stat-card green"><div class="stat-num">23</div><div class="stat-lbl">Reviewed &amp; Closed</div></div>
+            <div class="stat-card red"><div class="stat-num">5</div><div class="stat-lbl">Returned / Rejected</div></div>
+          </div>
+
+          <!-- Breakdown table -->
+          <div style="margin-bottom:16px;">
+            <div style="font-size:0.82rem; font-weight:600; color:var(--navy); margin-bottom:8px;">Applications by College &amp; Level</div>
+            <table class="mini-table">
+              <thead>
+                <tr><th>College</th><th>Undergraduate</th><th>Postgraduate</th><th>Staff</th><th>External</th><th>Total</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>CEAS</td><td>3</td><td>5</td><td>2</td><td>1</td><td><strong>11</strong></td></tr>
+                <tr><td>Medicine &amp; Health</td><td>2</td><td>7</td><td>3</td><td>2</td><td><strong>14</strong></td></tr>
+                <tr><td>Social Sciences</td><td>4</td><td>3</td><td>1</td><td>0</td><td><strong>8</strong></td></tr>
+                <tr><td>Agriculture</td><td>1</td><td>2</td><td>1</td><td>0</td><td><strong>4</strong></td></tr>
+                <tr><td>Outside AU</td><td>—</td><td>—</td><td>—</td><td>5</td><td><strong>5</strong></td></tr>
+                <tr style="background:#F8F9FC; font-weight:700;"><td>Total</td><td>10</td><td>17</td><td>7</td><td>8</td><td><strong>42</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Risk distribution -->
+          <div>
+            <div style="font-size:0.82rem; font-weight:600; color:var(--navy); margin-bottom:8px;">Risk Level Distribution</div>
+            <div style="display:flex; gap:8px;">
+              <div style="flex:1; background:#F3F4F6; border-radius:6px; padding:10px; text-align:center;">
+                <div style="font-size:1.1rem; font-weight:700; color:var(--risk-none);">6</div>
+                <div style="font-size:0.65rem; color:var(--muted);">No Risk</div>
+              </div>
+              <div style="flex:1; background:#E6F7F1; border-radius:6px; padding:10px; text-align:center;">
+                <div style="font-size:1.1rem; font-weight:700; color:var(--risk-min);">11</div>
+                <div style="font-size:0.65rem; color:var(--muted);">Minimal</div>
+              </div>
+              <div style="flex:1; background:#E3F2FD; border-radius:6px; padding:10px; text-align:center;">
+                <div style="font-size:1.1rem; font-weight:700; color:var(--risk-low);">14</div>
+                <div style="font-size:0.65rem; color:var(--muted);">Low</div>
+              </div>
+              <div style="flex:1; background:#FFF3E0; border-radius:6px; padding:10px; text-align:center;">
+                <div style="font-size:1.1rem; font-weight:700; color:var(--risk-mod);">8</div>
+                <div style="font-size:0.65rem; color:var(--muted);">Moderate</div>
+              </div>
+              <div style="flex:1; background:#FFEBEE; border-radius:6px; padding:10px; text-align:center;">
+                <div style="font-size:1.1rem; font-weight:700; color:var(--risk-high);">3</div>
+                <div style="font-size:0.65rem; color:var(--muted);">High</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- REVIEWER ASSIGNMENT SCREEN -->
+  <div class="section-badge" style="margin-bottom:8px;">Screen 2 of 3 — Reviewer Assignment</div>
+  <div class="mockup" style="margin-bottom:24px;">
+    <div class="mockup-bar">
+      <div class="mockup-dot" style="background:#FF5F57;"></div>
+      <div class="mockup-dot" style="background:#FEBC2E;"></div>
+      <div class="mockup-dot" style="background:#28C840;"></div>
+      <div class="mockup-url">ethixtrack.africau.edu/officer/applications/AUREC-2025-047/assign</div>
+    </div>
+    <div class="mockup-body" style="min-height:380px;">
+      <div class="app-sidebar">
+        <div class="app-sidebar-brand">EthixTrack<small>AUREC OFFICER</small></div>
+        <div class="app-nav-group">Applications</div>
+        <div class="app-nav-item">📊 Dashboard</div>
+        <div class="app-nav-item active">📥 Received (14)</div>
+        <div class="app-nav-item">🔍 Under Review (8)</div>
+        <div class="app-nav-item">✅ Reviewed (23)</div>
+        <div class="app-nav-group">Management</div>
+        <div class="app-nav-item">👥 Reviewer Pool</div>
+        <div class="app-nav-item">📅 Committee Schedule</div>
+        <div class="app-nav-item">💰 Remuneration</div>
+      </div>
+      <div class="app-main">
+        <div class="app-topbar">
+          <div class="app-topbar-title">Assign Reviewers — AUREC-2025-047</div>
+          <div class="app-topbar-actions">
+            <button class="btn btn-outline btn-sm">View Application</button>
+          </div>
+        </div>
+        <div class="app-content">
+          <!-- Application Summary -->
+          <div class="card" style="padding:14px; margin-bottom:16px; border-left:4px solid var(--gold);">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+              <div>
+                <div style="font-size:0.82rem; font-weight:700; color:var(--navy);">Digital health literacy among adolescents in Mutare urban areas</div>
+                <div style="font-size:0.72rem; color:var(--muted); margin-top:2px;">Dr Jane Mutsambiwa · Postgraduate · Medicine &amp; Health · Submitted: 12 Nov 2025</div>
+              </div>
+              <div style="text-align:right;">
+                <span class="risk risk-mod"><span class="dot"></span>Moderate Risk</span><br>
+                <span style="font-size:0.7rem; color:var(--muted);">Review Type: Full Committee</span>
+              </div>
+            </div>
+            <div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;">
+              <div class="tag">Adolescents</div>
+              <div class="tag">Vulnerable Population</div>
+              <div class="tag">Digital Health</div>
+              <div class="tag">Survey + Interviews</div>
+            </div>
+          </div>
+
+          <!-- Reviewer pool -->
+          <div style="font-size:0.82rem; font-weight:600; color:var(--navy); margin-bottom:10px;">Available Reviewers — Filtered by: Health &amp; Social Sciences</div>
+          <table class="mini-table" style="margin-bottom:16px;">
+            <thead>
+              <tr><th>Select</th><th>Reviewer Name</th><th>Expertise</th><th>Current Load</th><th>Available?</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><input type="checkbox" checked style="cursor:pointer;"></td>
+                <td><strong>Prof. Amai Chiweshe</strong></td>
+                <td>Public Health, Adolescent Medicine</td>
+                <td>2 active</td>
+                <td><span style="color:var(--green); font-weight:600; font-size:0.75rem;">✓ Available</span></td>
+              </tr>
+              <tr>
+                <td><input type="checkbox" checked style="cursor:pointer;"></td>
+                <td><strong>Dr Takudzwa Mwangi</strong></td>
+                <td>Digital Health, Ethics</td>
+                <td>1 active</td>
+                <td><span style="color:var(--green); font-weight:600; font-size:0.75rem;">✓ Available</span></td>
+              </tr>
+              <tr>
+                <td><input type="checkbox" style="cursor:pointer;"></td>
+                <td>Dr Sibongile Ndlovu</td>
+                <td>Social Sciences, Vulnerable Pop.</td>
+                <td>3 active</td>
+                <td><span style="color:var(--risk-mod); font-weight:600; font-size:0.75rem;">⚠ High load</span></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div class="annotation annotation-green" style="margin:0; flex:1; margin-right:16px;">
+              <strong>Auto-suggestion:</strong> System recommends Prof. Chiweshe (adolescent expertise) + Dr Mwangi (digital health) — matching this protocol's research area and risk tags.
+            </div>
+            <button class="btn btn-primary">Assign &amp; Notify Reviewers →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ======================================================
+     PAGE 5 · REVIEWER
+     ====================================================== -->
+<div id="page-reviewer" class="page">
+<div class="container">
+
+  <div class="section-header">
+    <div class="section-badge">Reviewer Experience</div>
+    <h2 class="section-title">Reviewer Dashboard &amp; Review Form</h2>
+    <p class="section-desc">Reviewers access a dedicated dashboard showing allocated protocols, and complete the structured AUREC review form digitally.</p>
+  </div>
+
+  <!-- REVIEWER DASHBOARD -->
+  <div class="section-badge" style="margin-bottom:8px;">Screen 1 of 2 — Reviewer Dashboard</div>
+  <div class="mockup" style="margin-bottom:24px;">
+    <div class="mockup-bar">
+      <div class="mockup-dot" style="background:#FF5F57;"></div>
+      <div class="mockup-dot" style="background:#FEBC2E;"></div>
+      <div class="mockup-dot" style="background:#28C840;"></div>
+      <div class="mockup-url">ethixtrack.africau.edu/reviewer/dashboard</div>
+    </div>
+    <div class="mockup-body" style="min-height:360px;">
+      <div class="app-sidebar">
+        <div class="app-sidebar-brand">EthixTrack<small>REVIEWER</small></div>
+        <div class="app-nav-group">My Reviews</div>
+        <div class="app-nav-item active">📊 Dashboard</div>
+        <div class="app-nav-item">📬 Allocated (3)</div>
+        <div class="app-nav-item">✏️ In Progress (1)</div>
+        <div class="app-nav-item">✅ Completed (8)</div>
+        <div class="app-nav-group">Resources</div>
+        <div class="app-nav-item">📖 Review Guidelines</div>
+        <div class="app-nav-item">💰 Remuneration Log</div>
+      </div>
+      <div class="app-main">
+        <div class="app-topbar">
+          <div class="app-topbar-title">Reviewer Dashboard</div>
+          <div class="app-topbar-actions">
+            <button class="btn btn-outline btn-sm">View Guidelines</button>
+          </div>
+        </div>
+        <div class="app-content">
+          <div class="stat-row">
+            <div class="stat-card"><div class="stat-num">3</div><div class="stat-lbl">Allocated</div></div>
+            <div class="stat-card gold"><div class="stat-num">1</div><div class="stat-lbl">In Progress</div></div>
+            <div class="stat-card green"><div class="stat-num">8</div><div class="stat-lbl">Completed</div></div>
+            <div class="stat-card"><div class="stat-num">5.2d</div><div class="stat-lbl">Avg Review Time</div></div>
+          </div>
+
+          <table class="mini-table">
+            <thead>
+              <tr><th>Protocol No.</th><th>Study Title</th><th>Risk</th><th>Assigned</th><th>Deadline</th><th>Status</th><th></th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>AUREC-2025-047</strong></td>
+                <td>Digital health literacy — adolescents</td>
+                <td><span class="risk risk-mod"><span class="dot"></span>Moderate</span></td>
+                <td>14 Nov</td>
+                <td><strong style="color:#E65100;">27 Nov</strong></td>
+                <td><span class="status status-review">In Progress</span></td>
+                <td><button class="btn btn-primary btn-sm">Continue</button></td>
+              </tr>
+              <tr>
+                <td><strong>AUREC-2025-051</strong></td>
+                <td>Soil microbiome analysis — Vumba</td>
+                <td><span class="risk risk-low"><span class="dot"></span>Low</span></td>
+                <td>15 Nov</td>
+                <td>28 Nov</td>
+                <td><span class="status status-assigned">Pending Acceptance</span></td>
+                <td><div style="display:flex;gap:4px;"><button class="btn btn-gold btn-sm">Accept</button><button class="btn btn-outline btn-sm">Decline</button></div></td>
+              </tr>
+              <tr>
+                <td><strong>AUREC-2025-053</strong></td>
+                <td>AI diagnostic tools — rural clinics</td>
+                <td><span class="risk risk-high"><span class="dot"></span>High</span></td>
+                <td>16 Nov</td>
+                <td>29 Nov</td>
+                <td><span class="status status-assigned">Pending Acceptance</span></td>
+                <td><div style="display:flex;gap:4px;"><button class="btn btn-gold btn-sm">Accept</button><button class="btn btn-outline btn-sm">Decline</button></div></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="annotation annotation-blue" style="margin-top:16px;">
+            <strong>Acceptance Rule:</strong> Reviewers must confirm availability within <strong>2 days</strong> of allocation. Confirmed reviews must be completed within <strong>2 weeks maximum</strong>. Overdue reviews trigger an automatic escalation notification to the AUREC Officer.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- REVIEW FORM -->
+  <div class="section-badge" style="margin-bottom:8px;">Screen 2 of 2 — Digital Review Form (AUREC Sections A–D)</div>
+  <div class="card" style="margin-bottom:16px;">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:20px;">
+      <div>
+        <div style="font-size:0.95rem; font-weight:700; color:var(--navy);">AUREC Review Form — AUREC-2025-047</div>
+        <div style="font-size:0.72rem; color:var(--muted); margin-top:2px;">Digital health literacy among adolescents · Reviewer: Prof. Amai Chiweshe · Deadline: 27 Nov 2025</div>
+      </div>
+      <span class="risk risk-mod" style="padding:6px 14px;"><span class="dot"></span>Moderate Risk</span>
+    </div>
+
+    <!-- SECTION A -->
+    <div class="review-section">
+      <div class="review-section-header">🛡️ A — Vulnerable / High Risk Groups</div>
+      <div class="review-question">
+        <div class="review-q-num">1</div>
+        <div class="review-q-text">Is a vulnerable population being studied?
+          <div style="margin-top:4px; display:flex; gap:6px; flex-wrap:wrap;">
+            <span class="tag" style="background:#FFEBEE; color:#991B1B;">Adolescents ✓</span>
+            <span class="tag" style="opacity:0.4;">Pregnant women</span>
+            <span class="tag" style="opacity:0.4;">Children</span>
+            <span class="tag" style="opacity:0.4;">Prisoners</span>
+            <span class="tag" style="opacity:0.4;">Elderly</span>
+          </div>
+        </div>
+        <div class="review-radio-group"><span class="rr rr-y">Yes</span><span class="rr rr-n" style="opacity:0.4;">No</span></div>
+      </div>
+      <div class="review-question">
+        <div class="review-q-num">2</div>
+        <div class="review-q-text">Is the justification for studying this vulnerable population adequate?</div>
+        <div class="review-radio-group"><span class="rr rr-y">Yes</span><span class="rr rr-n" style="opacity:0.4;">No</span></div>
+      </div>
+      <div class="review-question">
+        <div class="review-q-num">3</div>
+        <div class="review-q-text">Have adequate provisions been made to ensure the vulnerable population is not being exploited?</div>
+        <div class="review-radio-group"><span class="rr rr-y" style="opacity:0.4;">Yes</span><span class="rr rr-n">No</span></div>
+      </div>
+    </div>
+
+    <!-- SECTION B -->
+    <div class="review-section">
+      <div class="review-section-header">🔬 B — Scientific and Technical Issues</div>
+      <div class="review-question">
+        <div class="review-q-num">1</div>
+        <div class="review-q-text">Is the rationale for the study clearly stated in the context of present knowledge?</div>
+        <div class="review-radio-group"><span class="rr rr-y">Yes</span><span class="rr rr-n" style="opacity:0.4;">No</span></div>
+      </div>
+      <div class="review-question">
+        <div class="review-q-num">2</div>
+        <div class="review-q-text">Is the project design scientifically sound?</div>
+        <div class="review-radio-group"><span class="rr rr-y">Yes</span><span class="rr rr-n" style="opacity:0.4;">No</span></div>
+      </div>
+      <div class="review-question">
+        <div class="review-q-num">3</div>
+        <div class="review-q-text">Are the inclusion and exclusion criteria complete and appropriate?</div>
+        <div class="review-radio-group"><span class="rr rr-y" style="opacity:0.4;">Yes</span><span class="rr rr-n">No</span><span class="rr rr-na" style="opacity:0.4;">N/A</span></div>
+      </div>
+      <div class="review-question">
+        <div class="review-q-num">4</div>
+        <div class="review-q-text">Are the procedures for participant recruitment, admission, follow-up and completion appropriate?</div>
+        <div class="review-radio-group"><span class="rr rr-y">Yes</span><span class="rr rr-n" style="opacity:0.4;">No</span></div>
+      </div>
+      <div class="review-question">
+        <div class="review-q-num">5</div>
+        <div class="review-q-text">Are details of the study clearly described?</div>
+        <div class="review-radio-group"><span class="rr rr-y">Yes</span><span class="rr rr-n" style="opacity:0.4;">No</span></div>
+      </div>
+    </div>
+
+    <!-- SECTION C summary -->
+    <div class="review-section">
+      <div class="review-section-header">📜 C — Informed Consent, Decision-Making &amp; Confidentiality <span style="font-size:0.72rem; opacity:0.7;">(11 items — expanded in full form)</span></div>
+      <div class="review-question"><div class="review-q-num">1</div><div class="review-q-text">Is the participant information sheet easily understandable, complete and adequate?</div><div class="review-radio-group"><span class="rr rr-y">Yes</span><span class="rr rr-n" style="opacity:0.4;">No</span></div></div>
+      <div class="review-question" style="opacity:0.5;"><div class="review-q-num">2–11</div><div class="review-q-text">Consent duration, risks, benefits, voluntary participation, compensation, confidentiality, proxy consent, reporting… (collapsed)</div><div class="review-radio-group"><span class="rr rr-y" style="opacity:0.5;">Yes</span><span class="rr rr-n" style="opacity:0.5;">No</span><span class="rr rr-na" style="opacity:0.5;">N/A</span></div></div>
+    </div>
+
+    <!-- SECTION D summary -->
+    <div class="review-section">
+      <div class="review-section-header">📋 D — Other Materials, Documents &amp; Study Instruments <span style="font-size:0.72rem; opacity:0.7;">(6 items — expanded in full form)</span></div>
+      <div class="review-question"><div class="review-q-num">1</div><div class="review-q-text">Is the participant recruitment material provided in English and local language?</div><div class="review-radio-group"><span class="rr rr-y">Yes</span><span class="rr rr-n" style="opacity:0.4;">No</span><span class="rr rr-na" style="opacity:0.5;">N/A</span></div></div>
+      <div class="review-question" style="opacity:0.5;"><div class="review-q-num">2–6</div><div class="review-q-text">Claims accuracy, incentive appropriateness, questionnaire sensitivity, confidentiality of instruments… (collapsed)</div><div class="review-radio-group"><span class="rr rr-y" style="opacity:0.5;">Yes</span><span class="rr rr-n" style="opacity:0.5;">No</span><span class="rr rr-na" style="opacity:0.5;">N/A</span></div></div>
+    </div>
+
+    <!-- Comments -->
+    <div style="margin:16px 0;">
+      <div class="form-label">Additional Comments / Concerns</div>
+      <textarea class="form-field" rows="3" style="resize:vertical;" placeholder="Enter any additional observations for the researcher or AUREC Officer…"></textarea>
+    </div>
+
+    <!-- Decision -->
+    <div>
+      <div class="form-label" style="margin-bottom:10px;">Formal Recommendation (select one)</div>
+      <div class="decision-grid">
+        <button class="decision-btn db-approve">✅ Approve as Submitted</button>
+        <button class="decision-btn db-minor">🔵 Approve with Minor Modifications</button>
+        <button class="decision-btn db-stipulate">⚠️ Approve — Final Instruments Required</button>
+        <button class="decision-btn db-revise">🔶 Approve Subject to Revisions</button>
+        <button class="decision-btn db-reject" style="grid-column:span 2;">❌ Reject — Provide explanation in comments above</button>
+      </div>
+    </div>
+
+    <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
+      <button class="btn btn-outline">Save Draft</button>
+      <button class="btn btn-primary">Submit Review</button>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ======================================================
+     PAGE 6 · RISK FRAMEWORK
+     ====================================================== -->
+<div id="page-risk" class="page">
+<div class="container">
+
+  <div class="section-header">
+    <div class="section-badge">Risk Classification</div>
+    <h2 class="section-title">Ethical Risk Assessment Framework</h2>
+    <p class="section-desc">The system's signature feature: a colour-coded five-level risk pipeline that determines reviewer count, review type, and committee escalation.</p>
+  </div>
+
+  <!-- RISK PIPELINE -->
+  <div class="risk-pipeline" style="margin-bottom:28px;">
+    <div class="risk-segment rs-none">
+      <div class="r-icon">🟫</div>
+      <div class="r-name">No Risk</div>
+      <div class="r-desc">No foreseeable harm or discomfort to any participant</div>
+      <div class="r-rev">Exempt Review · No reviewer assigned</div>
+    </div>
+    <div class="risk-segment rs-min">
+      <div class="r-icon">🟢</div>
+      <div class="r-name">Minimal Risk</div>
+      <div class="r-desc">Harm no greater than daily life or routine tests</div>
+      <div class="r-rev">Expedited · 1 Reviewer · 10 days</div>
+    </div>
+    <div class="risk-segment rs-low">
+      <div class="r-icon">🔵</div>
+      <div class="r-name">Low Risk</div>
+      <div class="r-desc">Slight chance of harm; straightforward mitigations</div>
+      <div class="r-rev">Expedited · 1–2 Reviewers · 10 days</div>
+    </div>
+    <div class="risk-segment rs-mod">
+      <div class="r-icon">🟠</div>
+      <div class="r-name">Moderate Risk</div>
+      <div class="r-desc">Greater likelihood of harm; sensitive topics; careful mitigation needed</div>
+      <div class="r-rev">Full Committee · 2–3 Reviewers · 3 weeks</div>
+    </div>
+    <div class="risk-segment rs-high">
+      <div class="r-icon">🔴</div>
+      <div class="r-name">High Risk</div>
+      <div class="r-desc">High likelihood of serious or irreversible harm; clinical trials; highly vulnerable</div>
+      <div class="r-rev">Full Committee · 3+ Reviewers · 4 weeks</div>
+    </div>
+  </div>
+
+  <!-- RISK CHECKLIST -->
+  <div class="grid-2" style="margin-bottom:24px;">
+    <div class="card">
+      <div class="card-title" style="margin-bottom:12px;">Ethics Risk Checklist — Auto-Scoring</div>
+      <p style="font-size:0.78rem; color:var(--muted); margin-bottom:14px;">Each dimension contributes to the preliminary risk score. Researchers complete this in Step 3 of the application form.</p>
+      <table class="mini-table">
+        <thead><tr><th>Dimension</th><th>Answer</th><th>Risk Contribution</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Human subject involvement?</td>
+            <td><span style="color:var(--risk-high); font-weight:600;">Yes</span></td>
+            <td><span class="risk risk-mod" style="font-size:0.65rem;"><span class="dot"></span>+Moderate</span></td>
+          </tr>
+          <tr>
+            <td>Use of public / anonymised data only?</td>
+            <td><span style="color:var(--green); font-weight:600;">Yes</span></td>
+            <td><span class="risk risk-min" style="font-size:0.65rem;"><span class="dot"></span>Reduces risk</span></td>
+          </tr>
+          <tr>
+            <td>Vulnerable population involved?</td>
+            <td><span style="color:var(--risk-high); font-weight:600;">Yes</span></td>
+            <td><span class="risk risk-high" style="font-size:0.65rem;"><span class="dot"></span>+High</span></td>
+          </tr>
+          <tr>
+            <td>Adverse event reporting required?</td>
+            <td><span style="color:var(--muted); font-weight:600;">No</span></td>
+            <td><span class="risk risk-none" style="font-size:0.65rem;"><span class="dot"></span>Neutral</span></td>
+          </tr>
+          <tr>
+            <td>Experimental intervention?</td>
+            <td><span style="color:var(--muted); font-weight:600;">No</span></td>
+            <td><span class="risk risk-none" style="font-size:0.65rem;"><span class="dot"></span>Neutral</span></td>
+          </tr>
+          <tr style="background:#FFF3E0;">
+            <td colspan="2"><strong>Preliminary Score → Suggested Level</strong></td>
+            <td><span class="risk risk-mod"><span class="dot"></span><strong>Moderate</strong></span></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="annotation" style="margin-top:12px;">
+        <strong>Officer override:</strong> The AUREC Officer reviews the auto-score and can adjust the risk classification before assigning reviewers, based on their professional judgement.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="margin-bottom:12px;">Risk Level → Review Configuration</div>
+      <table class="mini-table">
+        <thead><tr><th>Risk Level</th><th>Review Type</th><th>Reviewers</th><th>Max Timeline</th><th>Escalation</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="risk risk-none"><span class="dot"></span>No Risk</span></td>
+            <td>Exempt</td>
+            <td>0</td>
+            <td>5 days</td>
+            <td>Officer only</td>
+          </tr>
+          <tr>
+            <td><span class="risk risk-min"><span class="dot"></span>Minimal</span></td>
+            <td>Expedited</td>
+            <td>1</td>
+            <td>10 days</td>
+            <td>Officer</td>
+          </tr>
+          <tr>
+            <td><span class="risk risk-low"><span class="dot"></span>Low</span></td>
+            <td>Expedited</td>
+            <td>1–2</td>
+            <td>10 days</td>
+            <td>Officer</td>
+          </tr>
+          <tr>
+            <td><span class="risk risk-mod"><span class="dot"></span>Moderate</span></td>
+            <td>Full Committee</td>
+            <td>2–3</td>
+            <td>21 days</td>
+            <td>Chair</td>
+          </tr>
+          <tr>
+            <td><span class="risk risk-high"><span class="dot"></span>High</span></td>
+            <td>Full Committee</td>
+            <td>3+</td>
+            <td>28 days</td>
+            <td>Chair + Board</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div style="margin-top:16px;">
+        <div class="card-title" style="margin-bottom:10px; font-size:0.82rem;">High Risk Indicators (auto-flagged)</div>
+        <ul style="list-style:none; font-size:0.75rem; color:var(--ink-2);">
+          <li style="padding:5px 0; border-bottom:1px solid #F0F2F7;">🔴 Clinical trials or genetic testing</li>
+          <li style="padding:5px 0; border-bottom:1px solid #F0F2F7;">🔴 Research on illegal behaviours</li>
+          <li style="padding:5px 0; border-bottom:1px solid #F0F2F7;">🔴 Highly vulnerable populations (prisoners, refugees, persons with mental disorders)</li>
+          <li style="padding:5px 0; border-bottom:1px solid #F0F2F7;">🔴 Physical, emotional, or social irreversible harm potential</li>
+          <li style="padding:5px 0;">🔴 Multi-site research across international boundaries</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ======================================================
+     PAGE 7 · NOTIFICATIONS
+     ====================================================== -->
+<div id="page-notifications" class="page">
+<div class="container">
+
+  <div class="section-header">
+    <div class="section-badge">Communication Design</div>
+    <h2 class="section-title">Notifications &amp; Automated Alerts</h2>
+    <p class="section-desc">Every trigger point, actor, and message in the automated notification system — replacing manual email coordination.</p>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:24px;">
+
+    <div class="card">
+      <div class="card-title" style="margin-bottom:14px;">📬 Notification Triggers — Researcher</div>
+      <div class="notif-item">
+        <div class="notif-icon" style="background:#E8EDFA; color:var(--navy);">📥</div>
+        <div class="notif-text"><strong>Application Received</strong><span>Your protocol AUREC-2025-047 has been received. Reference number assigned.</span></div>
+      </div>
+      <div class="notif-item">
+        <div class="notif-icon" style="background:#FFF3E0; color:#BF360C;">⚠️</div>
+        <div class="notif-text"><strong>Incomplete Submission</strong><span>Payment proof is missing from your application. Please upload and resubmit.</span></div>
+      </div>
+      <div class="notif-item">
+        <div class="notif-icon" style="background:#E3F2FD; color:#1565C0;">🔍</div>
+        <div class="notif-text"><strong>Review Assigned</strong><span>Your application is now under review. Expected decision by 27 Nov 2025.</span></div>
+      </div>
+      <div class="notif-item">
+        <div class="notif-icon" style="background:#FFF8E7; color:var(--gold);">📝</div>
+        <div class="notif-text"><strong>Revision Requested</strong><span>Reviewer feedback received. Login to view comments and resubmit revised sections.</span></div>
+      </div>
+      <div class="notif-item">
+        <div class="notif-icon" style="background:#E8F5E9; color:var(--green);">🏆</div>
+        <div class="notif-text"><strong>Ethics Clearance Issued</strong><span>Congratulations! Your ethics clearance certificate for AUREC-2025-031 is ready to download.</span></div>
+      </div>
+      <div class="notif-item" style="border-bottom:none;">
+        <div class="notif-icon" style="background:#FFEBEE; color:#E53935;">❌</div>
+        <div class="notif-text"><strong>Application Not Approved</strong><span>Your application has not been approved. Detailed grounds are available in your portal.</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="margin-bottom:14px;">📬 Notification Triggers — Reviewer &amp; Officer</div>
+      <div class="notif-item">
+        <div class="notif-icon" style="background:#E8F5E9; color:var(--green);">📬</div>
+        <div class="notif-text"><strong>New Assignment (Reviewer)</strong><span>You have been assigned AUREC-2025-047. Please confirm your availability within 2 days.</span></div>
+      </div>
+      <div class="notif-item">
+        <div class="notif-icon" style="background:#FFF3E0; color:#BF360C;">⏰</div>
+        <div class="notif-text"><strong>Review Deadline Reminder (Reviewer)</strong><span>Your review of AUREC-2025-047 is due in 3 days. Please submit your assessment promptly.</span></div>
+      </div>
+      <div class="notif-item">
+        <div class="notif-icon" style="background:#FFEBEE; color:#E53935;">🚨</div>
+        <div class="notif-text"><strong>Overdue Review (Officer)</strong><span>AUREC-2025-047 review by Prof. Chiweshe is now overdue by 2 days. Reassignment may be required.</span></div>
+      </div>
+      <div class="notif-item">
+        <div class="notif-icon" style="background:#E8EDFA; color:var(--navy);">📊</div>
+        <div class="notif-text"><strong>New Application (Officer)</strong><span>New application received: AUREC-2025-055. Administrative review required within 2 days.</span></div>
+      </div>
+      <div class="notif-item">
+        <div class="notif-icon" style="background:#F3E5F5; color:#6A1B9A);">📅</div>
+        <div class="notif-text"><strong>Meeting Scheduled (Chair)</strong><span>Full Committee Meeting for AUREC-2025-047 and AUREC-2025-053 scheduled for 30 Nov 2025 at 10:00 AM.</span></div>
+      </div>
+      <div class="notif-item" style="border-bottom:none;">
+        <div class="notif-icon" style="background:#E3F2FD; color:#1565C0;">✅</div>
+        <div class="notif-text"><strong>Review Submitted (Officer)</strong><span>Reviewer Prof. Chiweshe has submitted their recommendation for AUREC-2025-047. Awaiting your decision.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title" style="margin-bottom:14px;">Complete Notification Matrix</div>
+    <table class="mini-table">
+      <thead><tr><th>Event</th><th>Researcher</th><th>AUREC Officer</th><th>Reviewer</th><th>Chair</th></tr></thead>
+      <tbody>
+        <tr><td>Application submitted</td><td>✅ Email + Portal</td><td>✅ Email + Dashboard</td><td>—</td><td>—</td></tr>
+        <tr><td>Incomplete submission flagged</td><td>✅ Email + Portal alert</td><td>✅ Dashboard flag</td><td>—</td><td>—</td></tr>
+        <tr><td>Review type confirmed</td><td>✅ Email</td><td>—</td><td>—</td><td>—</td></tr>
+        <tr><td>Reviewer assigned</td><td>✅ Email</td><td>—</td><td>✅ Email + Portal</td><td>—</td></tr>
+        <tr><td>Reviewer accepts / declines</td><td>—</td><td>✅ Email + Dashboard</td><td>—</td><td>—</td></tr>
+        <tr><td>Review deadline (3 days prior)</td><td>—</td><td>—</td><td>✅ Email reminder</td><td>—</td></tr>
+        <tr><td>Review overdue</td><td>—</td><td>✅ Email escalation</td><td>✅ Overdue notice</td><td>—</td></tr>
+        <tr><td>Recommendation submitted</td><td>—</td><td>✅ Email + Dashboard</td><td>—</td><td>✅ If Full Committee</td></tr>
+        <tr><td>Decision issued (approved)</td><td>✅ Email + Certificate</td><td>—</td><td>—</td><td>—</td></tr>
+        <tr><td>Revision required</td><td>✅ Email + Feedback</td><td>✅ Notification</td><td>—</td><td>—</td></tr>
+        <tr><td>Application rejected</td><td>✅ Email + Grounds</td><td>✅ Record update</td><td>—</td><td>—</td></tr>
+        <tr><td>Committee meeting scheduled</td><td>—</td><td>✅ Calendar invite</td><td>✅ Calendar invite</td><td>✅ Calendar invite</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+</div>
+
+<!-- ======================================================
+     PAGE 8 · INTEGRATION
+     ====================================================== -->
+<div id="page-integration" class="page">
+<div class="container">
+
+  <div class="section-header">
+    <div class="section-badge">Systems Architecture</div>
+    <h2 class="section-title">Integration with Grants Management System</h2>
+    <p class="section-desc">EthixTrack is not a standalone application — it plugs into the existing GMS as a module, sharing authentication, user data, and project records.</p>
+  </div>
+
+  <!-- Integration Diagram -->
+  <div class="card" style="margin-bottom:24px;">
+    <div class="card-title" style="margin-bottom:20px;">Integration Architecture</div>
+    <div style="display:grid; grid-template-columns:1fr 60px 1fr 60px 1fr; gap:0; align-items:center; margin-bottom:20px;">
+      
+      <div class="integration-box int-current">
+        <div style="font-size:1.5rem; margin-bottom:8px;">🏛️</div>
+        <div style="font-weight:700; font-size:0.88rem; margin-bottom:4px;">Existing GMS</div>
+        <div style="font-size:0.72rem; opacity:0.75; margin-bottom:10px;">Grants Management System</div>
+        <div style="font-size:0.68rem; text-align:left;">
+          • User accounts &amp; authentication<br>
+          • Researcher profiles<br>
+          • Grant applications<br>
+          • Project tracking<br>
+          • Reporting
+        </div>
+      </div>
+
+      <div style="text-align:center;">
+        <div class="int-arrow">⟺</div>
+        <div style="font-size:0.62rem; color:var(--muted); text-align:center;">Shared DB<br>SSO</div>
+      </div>
+
+      <div class="integration-box int-new">
+        <div style="font-size:1.5rem; margin-bottom:8px;">⚖️</div>
+        <div style="font-weight:700; font-size:0.88rem; margin-bottom:4px;">EthixTrack Module</div>
+        <div style="font-size:0.72rem; opacity:0.75; margin-bottom:10px;">Ethics Management Module</div>
+        <div style="font-size:0.68rem; text-align:left;">
+          • Ethics application forms<br>
+          • Risk classification engine<br>
+          • Reviewer assignment<br>
+          • Review workflow<br>
+          • Clearance certificates<br>
+          • Audit trail
+        </div>
+      </div>
+
+      <div style="text-align:center;">
+        <div class="int-arrow">⟺</div>
+        <div style="font-size:0.62rem; color:var(--muted); text-align:center;">API<br>Webhook</div>
+      </div>
+
+      <div class="integration-box int-shared">
+        <div style="font-size:1.5rem; margin-bottom:8px;">📦</div>
+        <div style="font-weight:700; font-size:0.88rem; margin-bottom:4px;">Shared Services</div>
+        <div style="font-size:0.72rem; opacity:0.75; margin-bottom:10px;">University Infrastructure</div>
+        <div style="font-size:0.68rem; text-align:left;">
+          • AU Email / SMTP server<br>
+          • AU Business Office (payments)<br>
+          • AU IT Department (hosting)<br>
+          • AU Calendar system<br>
+          • Document storage (secure)
+        </div>
+      </div>
+
+    </div>
+
+    <div class="grid-3" style="gap:12px; margin-top:8px;">
+      <div class="annotation annotation-blue">
+        <strong>Single Sign-On:</strong> Researchers, staff, and reviewers log in once via the GMS portal. EthixTrack inherits their role, college, and profile data automatically.
+      </div>
+      <div class="annotation">
+        <strong>Ethics → Grant Linking:</strong> Once a grant application in GMS reaches the ethics-required stage, EthixTrack is triggered automatically, pre-filling researcher details.
+      </div>
+      <div class="annotation annotation-green">
+        <strong>Clearance Certificate:</strong> On approval, a digitally signed clearance certificate is stored in the GMS project record, becoming part of the grant compliance audit trail.
+      </div>
+    </div>
+  </div>
+
+  <!-- Tech Stack -->
+  <div class="grid-2" style="margin-bottom:24px;">
+    <div class="card">
+      <div class="card-title" style="margin-bottom:14px;">Proposed Technology Stack</div>
+      <table class="mini-table">
+        <thead><tr><th>Layer</th><th>Technology</th><th>Justification</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Frontend</strong></td><td>React.js (or Vue.js)</td><td>Component-based, reusable role views</td></tr>
+          <tr><td><strong>Backend</strong></td><td>Django (Python)</td><td>Consistent with TraceAI/existing GMS stack</td></tr>
+          <tr><td><strong>Database</strong></td><td>PostgreSQL</td><td>Relational, ACID-compliant, audit-friendly</td></tr>
+          <tr><td><strong>Document Storage</strong></td><td>AU-hosted file server</td><td>Data sovereignty — no external cloud</td></tr>
+          <tr><td><strong>Email</strong></td><td>AU SMTP / SendGrid</td><td>Automated notification delivery</td></tr>
+          <tr><td><strong>Auth</strong></td><td>GMS SSO (JWT)</td><td>Single login across GMS + EthixTrack</td></tr>
+          <tr><td><strong>Hosting</strong></td><td>AU IT Department servers</td><td>Data confidentiality — locally hosted</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="margin-bottom:14px;">Data Privacy &amp; Security Design</div>
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-dot" style="background:var(--navy); box-shadow:0 0 0 2px var(--navy);"></div>
+          <div class="tl-title">Role-Based Access Control (RBAC)</div>
+          <div class="tl-desc">Researchers see only their own applications. Reviewers see only allocated protocols. Officers see the full pipeline.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot" style="background:var(--navy); box-shadow:0 0 0 2px var(--navy);"></div>
+          <div class="tl-title">Data Encryption</div>
+          <div class="tl-desc">All documents and sensitive data encrypted at rest and in transit (HTTPS/TLS).</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot" style="background:var(--navy); box-shadow:0 0 0 2px var(--navy);"></div>
+          <div class="tl-title">Audit Trail</div>
+          <div class="tl-desc">Every action (submission, assignment, decision, download) is logged with timestamp and user ID.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot" style="background:var(--navy); box-shadow:0 0 0 2px var(--navy);"></div>
+          <div class="tl-title">Local Hosting</div>
+          <div class="tl-desc">All data remains on AU servers managed by AU IT — addressing the data confidentiality concerns from previous failed external system attempts.</div>
+        </div>
+        <div class="tl-item" style="margin-bottom:0;">
+          <div class="tl-dot" style="background:var(--navy); box-shadow:0 0 0 2px var(--navy);"></div>
+          <div class="tl-title">Reviewer Anonymity</div>
+          <div class="tl-desc">Reviewer names are not visible to researchers until after the decision is formally issued, preserving review integrity.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Implementation Phases -->
+  <div class="card">
+    <div class="card-title" style="margin-bottom:16px;">Implementation Roadmap (4 months)</div>
+    <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:0; border:1px solid var(--border); border-radius:8px; overflow:hidden;">
+      <div style="padding:16px; border-right:1px solid var(--border); background:#F8F9FC;">
+        <div style="font-size:0.72rem; font-weight:700; color:var(--navy); margin-bottom:8px; text-transform:uppercase; letter-spacing:0.06em;">Month 1</div>
+        <div style="font-size:0.78rem; font-weight:600; color:var(--ink); margin-bottom:6px;">Discovery &amp; Design</div>
+        <ul style="font-size:0.72rem; color:var(--ink-2); list-style:none; line-height:1.8;">
+          <li>• Requirements gathering</li>
+          <li>• Stakeholder interviews</li>
+          <li>• HCI design &amp; personas</li>
+          <li>• Low-fi prototypes</li>
+          <li>• Architecture design</li>
+        </ul>
+        <div style="margin-top:10px;"><span class="status status-approved" style="font-size:0.65rem;">$400 milestone</span></div>
+      </div>
+      <div style="padding:16px; border-right:1px solid var(--border);">
+        <div style="font-size:0.72rem; font-weight:700; color:var(--gold); margin-bottom:8px; text-transform:uppercase; letter-spacing:0.06em;">Month 2</div>
+        <div style="font-size:0.78rem; font-weight:600; color:var(--ink); margin-bottom:6px;">Core Development</div>
+        <ul style="font-size:0.72rem; color:var(--ink-2); list-style:none; line-height:1.8;">
+          <li>• Authentication &amp; RBAC</li>
+          <li>• Application form (5 steps)</li>
+          <li>• Document upload</li>
+          <li>• Officer dashboard</li>
+          <li>• Reviewer assignment</li>
+        </ul>
+        <div style="margin-top:10px;"><span class="status status-review" style="font-size:0.65rem;">$800 milestone</span></div>
+      </div>
+      <div style="padding:16px; border-right:1px solid var(--border); background:#F8F9FC;">
+        <div style="font-size:0.72rem; font-weight:700; color:var(--navy); margin-bottom:8px; text-transform:uppercase; letter-spacing:0.06em;">Month 3</div>
+        <div style="font-size:0.78rem; font-weight:600; color:var(--ink); margin-bottom:6px;">Features &amp; Integration</div>
+        <ul style="font-size:0.72rem; color:var(--ink-2); list-style:none; line-height:1.8;">
+          <li>• Risk engine</li>
+          <li>• Digital review form</li>
+          <li>• Notification system</li>
+          <li>• GMS integration</li>
+          <li>• Audit trail</li>
+        </ul>
+        <div style="margin-top:10px;"><span class="status status-review" style="font-size:0.65rem;">$800 milestone</span></div>
+      </div>
+      <div style="padding:16px;">
+        <div style="font-size:0.72rem; font-weight:700; color:var(--green); margin-bottom:8px; text-transform:uppercase; letter-spacing:0.06em;">Month 4</div>
+        <div style="font-size:0.78rem; font-weight:600; color:var(--ink); margin-bottom:6px;">Testing &amp; Launch</div>
+        <ul style="font-size:0.72rem; color:var(--ink-2); list-style:none; line-height:1.8;">
+          <li>• UAT with AUREC</li>
+          <li>• Security audit</li>
+          <li>• User training</li>
+          <li>• Content migration</li>
+          <li>• Live deployment</li>
+        </ul>
+        <div style="margin-top:10px;"><span class="status status-approved" style="font-size:0.65rem;">$600 milestone</span></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ========= FOOTER ========= -->
+<footer>
+  <strong>EthixTrack</strong> — Africa University Research Ethics Committee Management System<br>
+  UI/UX Design Document v1.0 · Prepared by Ms Elizabeth Mafu, CEAS, Africa University · 2025<br>
+  <small style="opacity:0.5; font-size:0.65rem; margin-top:6px; display:block;">A module of the Africa University Grants Management System · For internal design review and stakeholder presentation</small>
+</footer>
+
+<script>
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
